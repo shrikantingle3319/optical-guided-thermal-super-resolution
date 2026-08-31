@@ -208,36 +208,29 @@ sample_number = sample_options[selected_label]
 current_sample_id = sample_ids[sample_number - 1]
 
 
+#============================================================
 # ------------------------------------------------------------
-# SCALE SELECTION
+# DEMO CONFIGURATION
 # ------------------------------------------------------------
-scale = st.sidebar.selectbox(
-    "Super-Resolution Scale",
-    ["2×", "4× (Unsupported by current models)"],
-    index=0
+
+st.sidebar.subheader("Demo Configuration")
+
+st.sidebar.info(
+    """
+    **Reconstruction:** 2×  
+    **Input:** 132 × 132 Thermal  
+    **Output:** 264 × 264 Thermal  
+    **Model:** Optical-Guided CNN
+    """
 )
 
-if "Unsupported" in scale:
-    st.sidebar.warning("Note: The trained model checkpoints only support 2× upsampling (132 → 264). AI reconstruction will run at 2×.")
-
-
-# ------------------------------------------------------------
-# MODEL CHOICE
-# ------------------------------------------------------------
-model_choice = st.sidebar.selectbox(
-    "Model",
-    [
-        "Optical-Guided CNN",
-        "Thermal-Only CNN",
-        "Bicubic Baseline"
-    ]
-)
+model_choice = "Optical-Guided CNN"
 
 st.sidebar.divider()
-st.sidebar.info("Select a sample and click 'Run Thermal Reconstruction'.")
 
-
-# ============================================================
+st.sidebar.info(
+    "Select a sample and click **Run Thermal Reconstruction**."
+)
 # SESSION STATE CACHE INVALIDATION
 # ============================================================
 if (
@@ -268,7 +261,7 @@ except Exception as e:
 # ============================================================
 # INPUT DISPLAY
 # ============================================================
-st.header("📥 Input Data")
+st.header("1. Input")
 
 col1, col2 = st.columns(2)
 
@@ -276,7 +269,7 @@ col1, col2 = st.columns(2)
 # OPTICAL
 # ------------------------------------------------------------
 with col1:
-    st.subheader("🌍 Optical Guidance")
+    st.subheader(" Optical Guidance")
     optical_display = make_optical_rgb(optical)
     st.image(
         optical_display,
@@ -289,7 +282,7 @@ with col1:
 # THERMAL LR
 # ------------------------------------------------------------
 with col2:
-    st.subheader("🌡️ Low-Resolution Thermal")
+    st.subheader("Low-Resolution Thermal")
     st.image(
         apply_colormap(thermal_lr[0], "inferno"),
         caption="Thermal LR — Band 10 (Inferno Colormap) — 132 × 132",
@@ -302,7 +295,7 @@ with col2:
 # GROUND TRUTH
 # ============================================================
 st.divider()
-st.header("🎯 Ground Truth Thermal")
+st.header("Ground Truth Thermal")
 st.image(
     apply_colormap(thermal_hr[0], "inferno"),
     caption="High-Resolution Thermal Reference — Band 10 (Inferno Colormap) — 264 × 264",
@@ -316,7 +309,7 @@ st.image(
 st.divider()
 
 run_button = st.button(
-    "🚀 Run Thermal Reconstruction",
+    " Run Thermal Reconstruction",
     type="primary",
     use_container_width=True
 )
@@ -398,7 +391,7 @@ if "prediction" in st.session_state:
     bicubic_error = st.session_state["bicubic_error"]
 
     st.divider()
-    st.header("🤖 Reconstruction Results")
+    st.header("2. Reconstruction")
     st.caption(
         "Comparison between conventional bicubic interpolation, "
         "the selected AI model prediction, and the high-resolution thermal reference."
@@ -410,7 +403,7 @@ if "prediction" in st.session_state:
     # BICUBIC
     # --------------------------------------------------------
     with col1:
-        st.subheader("📐 Bicubic Baseline")
+        st.subheader("Bicubic")
         st.image(
             apply_colormap(bicubic[0], "inferno"),
             caption="Bicubic — Band 10 (Inferno) — 264 × 264",
@@ -421,7 +414,7 @@ if "prediction" in st.session_state:
     # AI PREDICTION
     # --------------------------------------------------------
     with col2:
-        st.subheader("🤖 AI Prediction")
+        st.subheader("Optical-Guided CNN")
         st.image(
             apply_colormap(prediction[0], "inferno"),
             caption=f"{st.session_state['model_used']} — Band 10 (Inferno) — 264 × 264",
@@ -432,7 +425,7 @@ if "prediction" in st.session_state:
     # GROUND TRUTH
     # --------------------------------------------------------
     with col3:
-        st.subheader("🎯 Ground Truth")
+        st.subheader("Ground Truth")
         st.image(
             apply_colormap(thermal_hr[0], "inferno"),
             caption="Thermal HR — Band 10 (Inferno) — 264 × 264",
@@ -440,106 +433,89 @@ if "prediction" in st.session_state:
         )
 
     # --------------------------------------------------------
-    # ERROR MAPS
+    # QUANTITATIVE RESULTS
     # --------------------------------------------------------
     st.divider()
-    st.header("🗺️ Reconstruction Error Map")
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.subheader("📐 Bicubic Error Map")
-        st.image(
-            apply_colormap(bicubic_error, "jet"),
-            caption="|Bicubic − Ground Truth| (Jet Colormap)",
-            use_container_width=True
-        )
-
-    with col2:
-        st.subheader("🤖 AI Error Map")
-        st.image(
-            apply_colormap(ai_error, "jet"),
-            caption="|AI − Ground Truth| (Jet Colormap)",
-            use_container_width=True
-        )
-
-    # --------------------------------------------------------
-    # CURRENT SAMPLE METRICS
-    # --------------------------------------------------------
-    st.divider()
-    st.header("📏 Current Demo Sample Performance")
-
-    col1, col2, col3, col4 = st.columns(4)
-
-    with col1:
-        st.metric(
-            "Sample MAE",
-            f"{st.session_state['demo_mae']:.6f}"
-        )
-
-    with col2:
-        st.metric(
-            "Sample RMSE",
-            f"{st.session_state['demo_rmse']:.6f}"
-        )
-
-    with col3:
-        st.metric(
-            "Sample PSNR",
-            f"{st.session_state['demo_psnr']:.4f} dB"
-        )
-
-    with col4:
-        st.metric(
-            "Sample SSIM",
-            f"{st.session_state['demo_ssim']:.6f}"
-        )
-
+    st.header("3. Quantitative Results")
     st.caption("These values are dynamically calculated for the currently selected sample.")
 
     # --------------------------------------------------------
-    # HOTSPOT ANALYSIS
+    # AI IMPROVEMENT OVER BICUBIC
     # --------------------------------------------------------
-    st.divider()
-    st.header("🔥 Thermal Hotspot Analysis")
+        # --------------------------------------------------------
+    # AI IMPROVEMENT OVER BICUBIC
+    # --------------------------------------------------------
+    if st.session_state["model_used"] == "Optical-Guided CNN":
 
-    col1, col2 = st.columns(2)
+        st.subheader("AI Improvement over Bicubic")
 
-    with col1:
-        st.subheader("🔥 Hotspot Map")
-        hotspot_mask = st.session_state["hotspot_mask"]
-        # Create a premium custom overlay: slate blue background with glowing red hotspots
-        hotspot_vis = np.zeros((hotspot_mask.shape[0], hotspot_mask.shape[1], 3), dtype=np.float32)
-        hotspot_vis[hotspot_mask] = [1.0, 0.1, 0.1]
-        hotspot_vis[~hotspot_mask] = [0.05, 0.05, 0.15]
-        st.image(
-            hotspot_vis,
-            caption="Predicted thermal hotspots (top 5% of predicted values shown in red)",
-            use_container_width=True
+        bicubic_mae = calculate_mae(bicubic, thermal_hr)
+        bicubic_rmse = calculate_rmse(bicubic, thermal_hr)
+        bicubic_psnr = calculate_psnr(bicubic, thermal_hr)
+        bicubic_ssim = calculate_ssim(bicubic, thermal_hr)
+
+        ai_mae = st.session_state["demo_mae"]
+        ai_rmse = st.session_state["demo_rmse"]
+        ai_psnr = st.session_state["demo_psnr"]
+        ai_ssim = st.session_state["demo_ssim"]
+
+        mae_improvement = (
+            (bicubic_mae - ai_mae)
+            / bicubic_mae
+        ) * 100
+
+        rmse_improvement = (
+            (bicubic_rmse - ai_rmse)
+            / bicubic_rmse
+        ) * 100
+
+        psnr_improvement = ai_psnr - bicubic_psnr
+        ssim_improvement = ai_ssim - bicubic_ssim
+
+        improvement_table = pd.DataFrame({
+            "Metric": [
+                "MAE ↓",
+                "RMSE ↓",
+                "PSNR ↑",
+                "SSIM ↑"
+            ],
+
+            "Bicubic": [
+                f"{bicubic_mae:.6f}",
+                f"{bicubic_rmse:.6f}",
+                f"{bicubic_psnr:.2f} dB",
+                f"{bicubic_ssim:.6f}"
+            ],
+
+            "Optical-Guided CNN": [
+                f"{ai_mae:.6f}",
+                f"{ai_rmse:.6f}",
+                f"{ai_psnr:.2f} dB",
+                f"{ai_ssim:.6f}"
+            ],
+
+            "Improvement": [
+                f"{mae_improvement:.1f}% lower",
+                f"{rmse_improvement:.1f}% lower",
+                f"+{psnr_improvement:.2f} dB",
+                f"+{ssim_improvement:.6f}"
+            ]
+        })
+
+        st.dataframe(
+            improvement_table,
+            use_container_width=True,
+            hide_index=True
         )
-
-    with col2:
-        st.metric(
-            "Hotspot Pixels",
-            f"{st.session_state['hotspot_count']:,}"
-        )
-
-        st.metric(
-            "Largest Connected Region",
-            f"{st.session_state['largest_region']:,} pixels"
-        )
-
-        st.info(
-            "Hotspots are defined as pixels above the 95th percentile of the predicted thermal values."
-        )
-
-
 # ============================================================
 # BENCHMARK RESULTS (OVERALL TEST SET)
 # ============================================================
 if summary_metrics is not None:
     st.divider()
-    st.header("📊 Overall Test-Set Performance")
-    st.caption("Benchmark results supplied by the evaluation pipeline (Member 2's report).")
+    st.header("6. Overall Test-Set Comparison")
+    st.caption(
+        "Performance evaluated on the held-out test set."
+    )
 
     bicubic_rows = summary_metrics[summary_metrics["Model"] == "Bicubic"]
     thermal_rows = summary_metrics[summary_metrics["Model"] == "Thermal CNN"]
@@ -551,25 +527,25 @@ if summary_metrics is not None:
 
         with col1:
             st.metric(
-                "AI Test MAE",
+                "Test MAE",
                 f"{guided['MAE']:.6f}"
             )
 
         with col2:
             st.metric(
-                "AI Test RMSE",
+                "Test RMSE",
                 f"{guided['RMSE']:.6f}"
             )
 
         with col3:
             st.metric(
-                "AI Test PSNR",
+                "Test PSNR",
                 f"{guided['PSNR']:.4f} dB"
             )
 
         with col4:
             st.metric(
-                "AI Test SSIM",
+                "Test SSIM",
                 f"{guided['SSIM']:.6f}"
             )
 
@@ -581,168 +557,5 @@ if summary_metrics is not None:
         hide_index=True
     )
 
-    if (
-        len(bicubic_rows) > 0
-        and len(guided_rows) > 0
-    ):
-        bicubic_row = bicubic_rows.iloc[0]
-        guided_row = guided_rows.iloc[0]
-
-        mae_reduction = ((bicubic_row["MAE"] - guided_row["MAE"]) / bicubic_row["MAE"]) * 100
-        rmse_reduction = ((bicubic_row["RMSE"] - guided_row["RMSE"]) / bicubic_row["RMSE"]) * 100
-        psnr_gain = guided_row["PSNR"] - bicubic_row["PSNR"]
-        ssim_gain = guided_row["SSIM"] - bicubic_row["SSIM"]
-
-        st.subheader("📈 Overall Improvement over Bicubic")
-        col1, col2, col3, col4 = st.columns(4)
-
-        with col1:
-            st.metric(
-                "MAE Reduction",
-                f"{mae_reduction:.1f}%"
-            )
-
-        with col2:
-            st.metric(
-                "RMSE Reduction",
-                f"{rmse_reduction:.1f}%"
-            )
-
-        with col3:
-            st.metric(
-                "PSNR Gain",
-                f"+{psnr_gain:.4f} dB"
-            )
-
-        with col4:
-            st.metric(
-                "SSIM Gain",
-                f"+{ssim_gain:.6f}"
-            )
-
-    st.divider()
-    st.header("🔥 Hotspot Detection Performance")
-    hotspot_columns = [
-        "Model",
-        "Hotspot_Precision",
-        "Hotspot_Recall",
-        "Hotspot_F1",
-        "Hotspot_IoU"
-    ]
-    available_columns = [
-        column
-        for column in hotspot_columns
-        if column in summary_metrics.columns
-    ]
-
-    if len(available_columns) > 1:
-        st.dataframe(
-            summary_metrics[available_columns],
-            use_container_width=True,
-            hide_index=True
-        )
-
 
 # ============================================================
-# EVALUATION VISUALS
-# ============================================================
-st.divider()
-st.header("🖼️ Evaluation Visuals")
-
-# Comparisons
-demo_files = sorted(DEMO_DIR.glob("*_comparison.png"))
-if demo_files:
-    selected_demo = st.selectbox(
-        "Select comparison image",
-        demo_files,
-        format_func=lambda p: p.stem
-    )
-    st.image(
-        str(selected_demo),
-        caption=selected_demo.stem,
-        use_container_width=True
-    )
-
-# Zoom
-zoom_files = sorted(ZOOM_DIR.glob("*.png"))
-if zoom_files:
-    selected_zoom = st.selectbox(
-        "Select zoom comparison",
-        zoom_files,
-        format_func=lambda p: p.stem
-    )
-    st.image(
-        str(selected_zoom),
-        caption=selected_zoom.stem,
-        use_container_width=True
-    )
-
-# Error maps
-error_files = sorted(ERROR_DIR.glob("*.png"))
-if error_files:
-    selected_error = st.selectbox(
-        "Select evaluation error map",
-        error_files,
-        format_func=lambda p: p.stem
-    )
-    st.image(
-        str(selected_error),
-        caption=selected_error.stem,
-        use_container_width=True
-    )
-
-# Hotspots
-hotspot_files = sorted(HOTSPOT_DIR.glob("*.png"))
-if hotspot_files:
-    selected_hotspot = st.selectbox(
-        "Select evaluation hotspot map",
-        hotspot_files,
-        format_func=lambda p: p.stem
-    )
-    st.image(
-        str(selected_hotspot),
-        caption=selected_hotspot.stem,
-        use_container_width=True
-    )
-
-
-# ============================================================
-# DATA INFORMATION
-# ============================================================
-st.divider()
-st.header("🛰️ Data Information")
-
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    st.info(
-        """
-        **Optical Input**
-        - 7 channels
-        - 264 × 264 pixels
-        - High-resolution spatial guidance.
-        """
-    )
-
-with col2:
-    st.info(
-        """
-        **Thermal Input**
-        - 2 channels
-        - 132 × 132 pixels
-        - Low-resolution thermal observation.
-        """
-    )
-
-with col3:
-    st.info(
-        """
-        **Model Output**
-        - 2 channels
-        - 264 × 264 pixels
-        - Reconstructed high-resolution thermal image.
-        """
-    )
-
-st.divider()
-st.caption("Optical-Guided Thermal Super-Resolution | Hackathon MVP")
