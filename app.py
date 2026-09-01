@@ -512,7 +512,7 @@ if "prediction" in st.session_state:
 # ============================================================
 if summary_metrics is not None:
     st.divider()
-    st.header("6. Overall Test-Set Comparison")
+    st.header("4. Overall Test-Set Comparison")
     st.caption(
         "Performance evaluated on the held-out test set."
     )
